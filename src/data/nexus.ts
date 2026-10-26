@@ -22,7 +22,7 @@ export interface Mission {
   title: string;
   /** Specific category shown as the card tag (spec §5: more specific than "AR/VR"). */
   tag: string;
-  world: WorldKind;
+  world?: WorldKind;
   /** Card copy. */
   summary: string;
   objective?: string;
@@ -48,7 +48,7 @@ const allMissions: Mission[] = [
   {
     code: "001",
     slug: "tirumala",
-    title: "Tirumala AR Navigation",
+    title: "Alipiri AR Navigation",
     tag: "AR NAVIGATION",
     world: "terrain",
     summary: "Offline augmented-reality guidance for pilgrims on the Alipiri steps route to Tirumala.",
@@ -60,7 +60,7 @@ const allMissions: Mission[] = [
     result:
       "The gap is bridged with a flagged, amber-highlighted interpolated connector, and landmark recognition supports POI discovery along the route.",
     hud: ["MODE · OFFLINE", "LOCALISATION · VIO + GPS (KALMAN) + COMPASS + LANDMARKS", "ROUTING · A*"],
-    source: `${GH}/AR-Navigation`,
+    source: `${GH}/AR-Pages-Tirumala`,
     related: [
       {
         label: "Navigation-AR-pages",
@@ -76,12 +76,12 @@ const allMissions: Mission[] = [
   {
     code: "002",
     slug: "physics-learning",
-    title: "Game-Based Physics Learning",
+    title: "Teaching & Learning V1",
     tag: verified.physicsVR ? "VR LEARNING" : "GAME-BASED LEARNING",
     world: "lab",
     summary: "Straight-line kinematics taught through play instead of formulas.",
     objective: "Teach straight-line kinematics through play instead of formulas.",
-    system: ["Unity", "C#", "Game design"],
+    system: ["Unity 6", "OpenXR", "XR Interaction Toolkit", "URP"],
     coreMechanic: "Interactive scenes let learners manipulate velocity, displacement and time to build physical intuition.",
     structure: [
       { label: "Teaching-and-Learning", href: `${GH}/Teaching-and-Learning` },
@@ -90,8 +90,8 @@ const allMissions: Mission[] = [
       { label: "Interactive-Speed", href: `${GH}/Interactive-Speed` },
       { label: "Unity-Linear-Motion", href: `${GH}/Unity-Linear-Motion-` },
     ],
-    hud: ["SUITE · 5 UNITY PROJECTS", "TOPIC · STRAIGHT-LINE KINEMATICS", "VARIABLES · v · s · t"],
-    source: `${GH}/Teaching-and-Learning`,
+    hud: ["SUITE · VR LEARNING", "TOPIC · STRAIGHT-LINE KINEMATICS", "VARIABLES · v · s · t"],
+    source: `${GH}/Teaching-and-Learning_V1`,
     image: {
       src: "/nexus/missions/physics-learning.webp",
       alt: "Illustrative 3D render: a lab pedestal with a cube moving along a track, its velocity arrow and five level pads",
@@ -135,11 +135,43 @@ const allMissions: Mission[] = [
     },
     verify: true,
   },
+  {
+    code: "005", slug: "cropscan-xr", title: "CropScan XR", tag: "VR TRAINING",
+    summary: "Inspect a specimen and work through a simulated treatment in a virtual greenhouse and lab.",
+    system: ["Unity", "Meta Quest", "React", "FastAPI"],
+    coreMechanic: "Choose a specimen, inspect symptoms in the lab, and review its simulated recovery after treatment.",
+    hud: ["FARM → LAB → TREATMENT", "FOOTAGE · RECORDED VR DEMO"],
+    source: `${GH}/VR-Plant-Treatment`, image: { src: "/projects/assets/cropscan-treatment-still.jpg", alt: "Recorded VR lab showing a potato leaf beside the simulated recovery panel" },
+  },
+  {
+    code: "006", slug: "mole-shot", title: "Mole Shot", tag: "MOBILE ARCADE",
+    summary: "Swipe to kick a football at pop-up moles before the round timer runs out.",
+    system: ["Unity 6", "Android", "URP"],
+    coreMechanic: "Preview the ball trajectory before releasing and chain valid hits to build a combo.",
+    hud: ["SWIPE · AIM · RELEASE", "FOOTAGE · RECORDED GAMEPLAY"],
+    source: `${GH}/Mole-Shooting-Game`, image: { src: "/projects/assets/mole-gameplay-still.jpg", alt: "Recorded gameplay showing the football, a pop-up mole, and the score" },
+  },
+  {
+    code: "007", slug: "reality-defender", title: "The Reality Defender", tag: "AR ARCADE",
+    summary: "Place an energy-bubble arena on a real surface, or play on a virtual practice floor.",
+    system: ["Unity 6", "AR Foundation", "ARCore", "Android"],
+    coreMechanic: "Clear static, orbiting, and free-floating targets in AR mode or Practice Mode.",
+    hud: ["MODES · AR + PRACTICE", "VISUAL · ANDROID GAMEPLAY CAPTURES"],
+    source: `${GH}/AR_Shooting_Game`, image: { src: "/projects/assets/defender.jpg", alt: "Android screenshot of energy targets above the AR arena base" },
+  },
+  {
+    code: "008", slug: "crystallography", title: "Crystallography VR Lab", tag: "VR LEARNING",
+    summary: "Manipulate crystal structures and explore diffraction in a three-room VR laboratory.",
+    system: ["Unity", "Meta Quest", "Hand tracking"],
+    coreMechanic: "Examine 3D lattices and Miller planes, then inspect results from a simulated X-ray diffraction experiment.",
+    hud: ["LATTICES · PLANES · XRD", "FOOTAGE · VR WALKTHROUGH"],
+    source: `${GH}/Interactive-Chemistry`, image: { src: "/projects/assets/chemistry.png", alt: "Unity capture of the virtual crystal structure lab" },
+  },
 ];
 
 export const missions: Mission[] = allMissions.filter((m) => !m.verify || verified.isroMission);
 /** The three screenshot missions lead; anything else is an additional mission. */
-export const primaryMissions = missions.filter((m) => m.world !== "hangar");
+export const primaryMissions = missions.filter((m) => m.world && m.world !== "hangar");
 export const extraMissions = missions.filter((m) => m.world === "hangar");
 
 export const missionBySlug = (slug: string) => missions.find((m) => m.slug === slug);
