@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { preload } from "react-dom";
 import { Chakra_Petch, Inter, Michroma, Oxanium, Saira, Share_Tech_Mono, Sora } from "next/font/google";
 import { SITE_URL } from "@/config/site";
 import "./globals.css";
@@ -17,7 +18,7 @@ const michroma = Michroma({ variable: "--f-michroma", subsets: ["latin"], weight
 const oxanium = Oxanium({ variable: "--f-oxanium", subsets: ["latin"], weight: ["600", "700", "800"], display: "swap" });
 const saira = Saira({ variable: "--f-saira", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 const mono = Share_Tech_Mono({ variable: "--f-mono", subsets: ["latin"], weight: "400", display: "swap" });
-const sora = Sora({ variable: "--f-sora", subsets: ["latin"], weight: ["500", "600"], display: "swap" });
+const sora = Sora({ variable: "--f-sora", subsets: ["latin"], display: "swap" });
 
 const title = "Bhargav M // NEXUS — Unity · AR/VR · AI Engineering";
 const description =
@@ -43,17 +44,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-/** Before first paint: mark JS available and resolve the motion preference (Lite under reduced motion). */
-const PREPAINT = `(function(){try{var d=document.documentElement;d.classList.add('js');var m=null;try{m=localStorage.getItem('nexus-motion')}catch(e){}var os=window.matchMedia('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-os-reduced',os?'true':'false');d.setAttribute('data-motion',m==='reduced'?'reduced':'full');}catch(e){}})();`;
-
 export default function RootLayout({ children }: { children: ReactNode }) {
+  preload("/nexus/plates/gate.jpg", { as: "image", fetchPriority: "high" });
   const fonts = [chakra, inter, michroma, oxanium, saira, mono, sora].map((f) => f.variable).join(" ");
   return (
     <html lang="en" className={fonts} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: PREPAINT }} />
-        <link rel="preload" as="image" href="/nexus/plates/gate.jpg" fetchPriority="high" />
-      </head>
       <body>{children}</body>
     </html>
   );
