@@ -16,7 +16,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { rig } from "../rig";
-import { STORY, type WorldId } from "../story";
+import { isMissionChapter, STORY, type WorldId } from "../story";
 import type { World, WorldContext, FrameCtx } from "./types";
 import { transitionMaterial } from "./transition";
 import { buildGate } from "./worlds/gate";
@@ -283,11 +283,16 @@ export class Engine {
     rig.pointer.y += (rig.pointer.ty - rig.pointer.y) * Math.min(1, dt * 4);
     const u = this.blend.uniforms;
     const tr = rig.trans;
-    // a transition only blends when both worlds are built (neighbours are prebuilt on idle)
-    const live = tr.on && this.worlds.has(STORY[tr.a].world) && this.worlds.has(STORY[tr.b].world);
+    // MissionVideo owns the aperture over the canvas. Keep the surrounding 3D scene intact beneath it.
+    const fromMission = tr.on && isMissionChapter(STORY[tr.a].id);
+    const toMission = tr.on && isMissionChapter(STORY[tr.b].id);
+    const filmTransition = fromMission || toMission;
+    const live = tr.on && !filmTransition && this.worlds.has(STORY[tr.a].world) && this.worlds.has(STORY[tr.b].world);
     if (!live) {
-      const world = this.ensure(STORY[ch].world);
-      world.update(this.ctxFor(ch, rig.p[ch], time, dt));
+      const canvasChapter = fromMission && !toMission ? tr.b : toMission && !fromMission ? tr.a : ch;
+      const world = this.ensure(STORY[canvasChapter].world);
+      world.update(this.ctxFor(canvasChapter, rig.p[canvasChapter], time, dt));
+      if (!tr.on && isMissionChapter(STORY[ch].id)) return;
       u.tA.value = this.compA.render(world, dt);
       u.uMode.value = 0;
       u.uEA.value = world.exposure;
