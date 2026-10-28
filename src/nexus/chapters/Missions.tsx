@@ -3,38 +3,37 @@
  * CH08–CH11 mission overlays (KF28 / KF30 / in-language cinema / KF32) and the case-file dialog
  * (KF57 layout, T29 door swing). All copy comes from src/data/nexus.ts.
  */
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
-import { useScrub, span } from "../ui/useScrub";
-import { cover } from "../cover";
+import { useScrub } from "../ui/useScrub";
 import { jump } from "../ui/Shell";
+import { MISSION_SEQUENCE } from "../story";
+import { MissionPlayback } from "./MissionVideo";
 import { at, u, um } from "../ui/units";
 import { missionBySlug, type Mission } from "@/data/nexus";
 import { trapFocus } from "@/lib/focusTrap";
 
 export const openCase = (slug: string) => window.dispatchEvent(new CustomEvent("nx:case", { detail: slug }));
 
-const ORDER = [
-  { chapter: "lab", slug: "physics-learning" },
-  { chapter: "terrain", slug: "tirumala" },
-  { chapter: "cinema", slug: "vr-cinema" },
-  { chapter: "hangar", slug: "isro-launch-pad" },
-];
+const ORDER = MISSION_SEQUENCE;
 
 function Footer({ m, index, children }: { m: Mission; index: number; children?: ReactNode }) {
+  const playback = useContext(MissionPlayback);
   const prev = index === 0 ? "menu" : ORDER[index - 1].chapter;
   const next = index === ORDER.length - 1 ? "abilities" : ORDER[index + 1].chapter;
   return (
     <>
       <div className="ms-foot-shade" />
       <div className="ms-foot ms-in">
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}><span className="tag">MISSION {m.code}</span><span className="ms-kicker">{m.tag}</span></div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}><span className="tag">MISSION {String(index+1).padStart(2,"0")}</span><span className="ms-kicker">{m.tag}</span></div>
         {children ?? <div className="hud-micro ms-hudlines">{m.hud.map((h) => <div key={h}>{h}</div>)}</div>}
+        <div className="hud-micro ms-media-credit">{ORDER[index].credit}</div>
       </div>
       <div className="ms-actions ms-in">
         <button type="button" className="ms-round nx-hit" aria-label={index === 0 ? "Back to the mission menu" : "Previous mission"} onClick={() => jump(prev)}>←</button>
         <span className="hud-micro" style={{ fontSize: 11, letterSpacing: ".14em", color: "#A5BFD3" }}>{index + 1} / {ORDER.length}</span>
         <button type="button" className="ms-round nx-hit" aria-label={index === ORDER.length - 1 ? "Next: Abilities" : "Next mission"} onClick={() => jump(next)}>→</button>
+        <button type="button" className="ms-ghost nx-hit" onClick={playback.toggle}>{playback.paused ? "PLAY VIDEO" : "PAUSE VIDEO"}</button>
         {m.source && <a className="ms-ghost nx-hit" href={m.source} target="_blank" rel="noreferrer">SOURCE ↗</a>}
         {m.live && <a className="ms-live nx-hit" href={m.live} target="_blank" rel="noreferrer">▶ LIVE DEMO</a>}
         <button type="button" className="nx-cta nx-hit" onClick={() => openCase(m.slug)}><span style={{ fontSize: 13, letterSpacing: ".1em", padding: "0 22px" }}>
@@ -65,15 +64,12 @@ function enter(tl: gsap.core.Timeline, q: (s: string) => Element[]) {
 export function LabOverlay({ active }: { active: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const m = missionBySlug("physics-learning")!;
-  useScrub("lab", ref, (tl, q) => {
-    enter(tl, q);
-    return (p) => cover.doors(Math.pow(span(p, 0.9, 1), 1.3));
-  }, 0.5);
+  useScrub("lab", ref, enter, 0.5);
   return (
     <section ref={ref} data-ch="lab" className="nx-ch" data-active={active} aria-labelledby="lab-h">
       <div className="ms-top-shade" />
-      <Title m={m} stack="Unity • C# • Game design" />
-      <span id="lab-h" className="nx-sr">Mission 1 of 4: {m.title}</span>
+      <Title m={m} />
+      <span id="lab-h" className="nx-sr">{m.title}</span>
       <div className="ms-card holo ms-panel-l" style={at(34, 222, { width: u(330), height: u(204), padding: `${u(14)} ${u(16)}` })}>
         <div className="ms-card-h">Straight-line kinematics</div>
         <div className="ms-card-p">Learners push velocity, displacement and time and watch the motion respond.</div>
@@ -109,16 +105,12 @@ export function TerrainOverlay({ active }: { active: boolean }) {
     tl.fromTo(q(".tr-gap"), { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.06, ease: "back.out(2)" }, 0.47);
     tl.fromTo(q(".tr-pin"), { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.55);
     tl.to(q(".tr-start, .tr-gap, .tr-pin"), { opacity: 0, duration: 0.05 }, 0.9);
-    return (p) => {
-      cover.doors(1 - span(p, 0, 0.1));
-      cover.black(Math.pow(span(p, 0.95, 1), 1.5));
-    };
   }, 0.62);
   return (
     <section ref={ref} data-ch="terrain" className="nx-ch nx-anchors" data-active={active} aria-labelledby="terrain-h">
       <div className="ms-top-shade" style={{ height: "34%" }} />
       <Title m={m} top={92} color="#CDEBFF" glow="rgba(127,210,255,.6)" />
-      <span id="terrain-h" className="nx-sr">Mission 2 of 4: {m.title}</span>
+      <span id="terrain-h" className="nx-sr">{m.title}</span>
       <div className="ms-card holo" style={at(52, 262, { width: u(236), padding: `${u(10)} ${u(12)}`, transform: "perspective(900px) rotateY(18deg)", borderRadius: 6 })}>
         <div className="hud-micro" style={{ display: "flex", justifyContent: "space-between", fontSize: um(9.5, 9), color: "#61E2EB" }}><span>LOCALISATION</span><span>OFFLINE</span></div>
         <div style={{ display: "flex", alignItems: "center", gap: u(12), marginTop: u(10) }}>
@@ -153,13 +145,12 @@ export function CinemaOverlay({ active }: { active: boolean }) {
   useScrub("cinema", ref, (tl, q) => {
     enter(tl, q);
     tl.fromTo(q(".cn-lock"), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.05, stagger: 0.03 }, 0.38);
-    return (p) => cover.black(Math.max(1 - span(p, 0, 0.05), Math.pow(span(p, 0.94, 1), 1.4)));
   }, 0.6);
   return (
     <section ref={ref} data-ch="cinema" className="nx-ch" data-active={active} aria-labelledby="cinema-h">
       <div className="ms-top-shade" style={{ height: "32%", background: "linear-gradient(180deg, rgba(7,6,26,1) 0%, rgba(7,6,26,.8) 50%, rgba(7,6,26,0))" }} />
       <Title m={m} top={88} color="#E2DBFF" glow="rgba(154,124,255,.6)" />
-      <span id="cinema-h" className="nx-sr">Mission 3 of 4: {m.title}</span>
+      <span id="cinema-h" className="nx-sr">{m.title}</span>
       {[["ARGON2", 70, 290], ["JWT", 470, 330], ["AES", 330, 560]].map(([l, x, y]) => <div key={l as string} className="cn-lock chip" style={at(x as number, y as number, { letterSpacing: ".12em", background: "rgba(8,14,34,.7)" })}>{l}</div>)}
       <article className="ms-card glass" style={{ position: "absolute", right: "3.1%", top: "44.7%", width: u(404), padding: `${u(18)} ${u(20)}`, boxShadow: "inset 0 1px 0 rgba(255,255,255,.12), 0 20px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(154,124,255,.2)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -171,7 +162,7 @@ export function CinemaOverlay({ active }: { active: boolean }) {
         <div className="hud-micro ms-hudlines" style={{ marginTop: u(10) }}>{m.hud.map((h) => <div key={h}>{h}</div>)}</div>
         {m.context && <div className="ms-card-note">{m.context}</div>}
       </article>
-      <Footer m={m} index={2}><div className="hud-micro" style={{ fontSize: 10.5, letterSpacing: ".1em", color: "#A5BFD3" }}>BUILT IN-LANGUAGE · NO FOOTAGE REFERENCE</div></Footer>
+      <Footer m={m} index={2}><div className="ms-summary">{m.summary}</div></Footer>
     </section>
   );
 }
@@ -184,7 +175,6 @@ export function HangarOverlay({ active }: { active: boolean }) {
     tl.fromTo(q(".hg-plaque"), { opacity: 0, x: (i: number) => (i ? 40 : -40) }, { opacity: 1, x: 0, duration: 0.14, stagger: 0.08, ease: "power3.out" }, 0.08);
     tl.fromTo(q(".ms-foot, .ms-actions"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.1 }, 0.1);
     tl.to(q(".hg-plaque, .ms-foot, .ms-actions"), { opacity: 0, duration: 0.05 }, 0.9);
-    return (p) => cover.black(Math.max(1 - span(p, 0, 0.05), Math.pow(span(p, 0.92, 1), 1.4)));
   }, 0.5);
   if (!m) return null;
   return (
@@ -206,11 +196,28 @@ export function HangarOverlay({ active }: { active: boolean }) {
   );
 }
 
+export function DemoMissionOverlay({ index, active }: { index: number; active: boolean }) {
+  const step = ORDER[index];
+  const mission = missionBySlug(step.slug)!;
+  const ref = useRef<HTMLElement>(null);
+  useScrub(step.chapter, ref, (tl, q) => {
+    tl.fromTo(q(".ms-in"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.18, stagger: 0.035, ease: "power2.out" }, 0.04);
+    tl.to(q(".ms-in"), { opacity: 0, duration: 0.08 }, 0.9);
+  }, 0.55);
+  return (
+    <section ref={ref} data-ch={step.chapter} className="nx-ch" data-active={active} aria-label={mission.title}>
+      <div className="ms-top-shade" />
+      <Title m={mission} />
+      <Footer m={mission} index={index}><div className="ms-summary">{mission.summary}</div></Footer>
+    </section>
+  );
+}
+
 /* ───────────── case file (T29 door swing) ───────────── */
 export function CaseFile({ slug, onClose }: { slug: string; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const m = missionBySlug(slug);
-  const plate = { "physics-learning": "lab", tirumala: "terrain", "vr-cinema": "cinema", "isro-launch-pad": "hangar" }[slug] ?? "lab";
+  const missionIndex = ORDER.findIndex((step) => step.slug === slug);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -243,9 +250,9 @@ export function CaseFile({ slug, onClose }: { slug: string; onClose: () => void 
         <div className="cf-win">
           <div className="cf-bar"><span>{m.tag}</span><button type="button" className="nx-btn-hud nx-btn-icon" onClick={onClose} aria-label="Close case file" autoFocus>✕</button></div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/nexus/plates/${plate}.jpg`} alt={m.image.alt} />
+          <img src={m.image.src} alt={m.image.alt} />
           <div className="cf-win-body">
-            <div className="hud-micro" style={{ color: "#61E2EB", letterSpacing: ".16em" }}>MISSION {m.code}</div>
+            <div className="hud-micro" style={{ color: "#61E2EB", letterSpacing: ".16em" }}>MISSION {String(missionIndex+1).padStart(2,"0")}</div>
             <h2 id="cf-title">{m.title}</h2>
             <p>{m.summary}</p>
             <div className="cf-links">
@@ -253,7 +260,6 @@ export function CaseFile({ slug, onClose }: { slug: string; onClose: () => void 
               {m.live && <a className="ms-live" href={m.live} target="_blank" rel="noreferrer">▶ LIVE DEMO</a>}
               {m.related?.map((r) => <a key={r.href} className="ms-ghost" href={r.href} target="_blank" rel="noreferrer" title={r.note}>{r.label} ↗</a>)}
             </div>
-            <div className="hud-micro" style={{ color: "#7E8AA6", marginTop: 8 }}>RENDER · ILLUSTRATIVE (OUR 3D SCENE)</div>
           </div>
         </div>
         <aside className="cf-side cf-side-r glass">
