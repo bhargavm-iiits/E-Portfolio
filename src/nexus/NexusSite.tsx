@@ -11,11 +11,12 @@
 import { useEffect, useRef, useState } from "react";
 import { director } from "./director";
 import { rig } from "./rig";
-import { STORY, type WorldId } from "./story";
+import { MISSION_SEQUENCE, STORY, type WorldId } from "./story";
 import { Nav, IntroControls, Boot, CoverLayer, LiveRegion } from "./ui/Shell";
 import { GateOverlay, EntryOverlay, HubOverlay, WarpOverlay } from "./chapters/Intro";
 import { HomeOverlay, DiveOverlay, MenuOverlay } from "./chapters/Home";
-import { LabOverlay, TerrainOverlay, CinemaOverlay, HangarOverlay, CaseFile } from "./chapters/Missions";
+import { LabOverlay, TerrainOverlay, CinemaOverlay, HangarOverlay, DemoMissionOverlay, CaseFile } from "./chapters/Missions";
+import { MissionPlayback, MissionVideo } from "./chapters/MissionVideo";
 import { AbilitiesOverlay, PlayerLogOverlay, VaultOverlay, FinaleOverlay } from "./chapters/Player";
 import { Comms } from "./chapters/Comms";
 
@@ -27,7 +28,7 @@ const POSTER: Partial<Record<WorldId, string>> = {
 type LiteReason = "choice" | "no-webgl2" | "gpu-lost" | "engine-error";
 
 function detectMode(): { mode: "full" | "lite"; reason?: LiteReason } {
-  if (document.documentElement.dataset.motion === "reduced") return { mode: "lite", reason: "choice" };
+  if (getMotionChoice() === "reduced") return { mode: "lite", reason: "choice" };
   try {
     const c = document.createElement("canvas");
     if (!c.getContext("webgl2")) return { mode: "lite", reason: "no-webgl2" };
@@ -35,6 +36,10 @@ function detectMode(): { mode: "full" | "lite"; reason?: LiteReason } {
     return { mode: "lite", reason: "no-webgl2" };
   }
   return { mode: "full" };
+}
+
+function getMotionChoice() {
+  try { return localStorage.getItem("nexus-motion"); } catch { return null; }
 }
 
 function setMotionChoice(v: "full" | "reduced") {
@@ -52,8 +57,8 @@ const LITE_TEXT: Record<LiteReason, string> = {
 /** Says why Lite is on and offers the way back; in full mode, offers Lite when the OS asks for reduced motion. */
 function ModeChip({ mode, reason }: { mode: "full" | "lite"; reason?: LiteReason }) {
   const [hidden, setHidden] = useState(false);
-  const osReduced = typeof document !== "undefined" && document.documentElement.dataset.osReduced === "true";
-  const chosen = (() => { try { return localStorage.getItem("nexus-motion"); } catch { return null; } })();
+  const osReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const chosen = getMotionChoice();
   if (hidden) return null;
   if (mode === "lite") {
     return (
@@ -83,10 +88,17 @@ export default function NexusSite() {
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
   const [caseSlug, setCase] = useState<string | null>(null);
+  const [videoPaused, setVideoPaused] = useState(false);
   const [outro, setOutro] = useState(false);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => { const d = detectMode(); setLiteReason(d.reason); setMode(d.mode); });
+    const id = requestAnimationFrame(() => {
+      const d = detectMode();
+      document.documentElement.classList.add("js");
+      setLiteReason(d.reason);
+      setMode(d.mode);
+      setVideoPaused(d.mode === "lite" || matchMedia("(prefers-reduced-motion: reduce)").matches);
+    });
     return () => cancelAnimationFrame(id);
   }, []);
 
@@ -151,6 +163,7 @@ export default function NexusSite() {
     <div className="nx" data-chapter={STORY[chapter].id}>
       <canvas ref={canvasRef} className="nx-canvas" aria-hidden="true" style={{ visibility: mode === "lite" ? "hidden" : "visible" }} />
       {mode === "lite" && <div className="nx-poster" style={{ backgroundImage: poster ? `url(${poster})` : "radial-gradient(ellipse at 50% 42%, #08162F, #030B18 70%)" }} />}
+      {mode && <MissionVideo paused={videoPaused} lite={mode === "lite"} blocked={Boolean(caseSlug)} />}
       <div ref={stageRef} className="nx-stage">
         <GateOverlay active={a("gate")} />
         <EntryOverlay active={a("entry")} />
@@ -159,10 +172,13 @@ export default function NexusSite() {
         <HomeOverlay active={a("home")} />
         <DiveOverlay active={a("dive")} />
         <MenuOverlay active={a("menu")} />
-        <LabOverlay active={a("lab")} />
-        <TerrainOverlay active={a("terrain")} />
-        <CinemaOverlay active={a("cinema")} />
-        <HangarOverlay active={a("hangar")} />
+        <MissionPlayback.Provider value={{ paused: videoPaused, toggle: () => setVideoPaused(value => !value) }}>
+          <LabOverlay active={a("lab")} />
+          <TerrainOverlay active={a("terrain")} />
+          <CinemaOverlay active={a("cinema")} />
+          <HangarOverlay active={a("hangar")} />
+          {MISSION_SEQUENCE.slice(4).map(({ chapter }, index) => <DemoMissionOverlay key={chapter} index={index+4} active={a(chapter)} />)}
+        </MissionPlayback.Provider>
         <AbilitiesOverlay active={a("abilities")} />
         <PlayerLogOverlay active={a("log")} />
         <VaultOverlay active={a("vault")} />
@@ -173,7 +189,7 @@ export default function NexusSite() {
       <IntroControls chapter={chapter} />
       <CoverLayer />
       <LiveRegion chapter={chapter} />
-      {mode === "full" && <Boot progress={progress} done={ready} onLite={() => toLite("choice")} />}
+      {mode === "full" && !outro && <Boot progress={progress} done={ready} onLite={() => toLite("choice")} />}
       {mode && ready && <ModeChip mode={mode} reason={liteReason} />}
       {caseSlug && <CaseFile slug={caseSlug} onClose={() => setCase(null)} />}
       <div id="nx-story" className="nx-story" aria-hidden="true" style={{ height: "2800vh" }} />
