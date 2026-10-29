@@ -7,7 +7,7 @@
 import gsap from "gsap";
 import Lenis from "lenis";
 import { rig } from "./rig";
-import { STORY, TRANSITIONS, chapterIndex } from "./story";
+import { MISSION_SEQUENCE, STORY, TRANSITIONS, chapterIndex } from "./story";
 import { cover } from "./cover";
 
 type ProgressFn = (p: number) => void;
@@ -41,7 +41,8 @@ class Director {
     gsap.ticker.lagSmoothing(0);
     window.addEventListener("resize", this.onResize);
     const hash = location.hash.replace("#", "");
-    if (hash && chapterIndex(hash) >= 0) requestAnimationFrame(() => this.go(hash, true));
+    if (hash === "comms") requestAnimationFrame(() => this.goEnd(true));
+    else if (hash && chapterIndex(hash) >= 0) requestAnimationFrame(() => this.go(hash, true, MISSION_SEQUENCE.some(step => step.chapter === hash) ? 0.44 : 0));
   }
 
   destroy() {
