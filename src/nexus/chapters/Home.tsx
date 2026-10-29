@@ -72,10 +72,13 @@ export function HomeOverlay({ active }: { active: boolean }) {
       <HomeCopy />
       <div className="hm-rail" aria-hidden="true"><i /><b /><i /></div>
       <svg className="hm-panel-line" viewBox="0 0 420 80" aria-hidden="true"><path d="M0 14 H310 L338 42 H420" fill="none" stroke="rgba(138,124,240,.55)" /><path d="M0 14 H96" stroke="#8A7CF0" strokeWidth="2" /></svg>
-      <button type="button" className="hm-cue nx-hit" onClick={() => jump("dive")}>
-        <svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="#A5BFD3" strokeWidth="1.3" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="6" /><path className="nx-wheel" d="M7 5v4" /></svg>
-        SCROLL TO EXPLORE —
-      </button>
+      <div className="hm-actions">
+        <button type="button" className="hm-cue nx-hit" onClick={() => jump("dive")}>
+          <svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="#A5BFD3" strokeWidth="1.3" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="6" /><path className="nx-wheel" d="M7 5v4" /></svg>
+          SCROLL TO EXPLORE
+        </button>
+        <button type="button" className="hm-cue hm-projects nx-hit" onClick={() => jump("lab")}>VIEW PROJECTS →</button>
+      </div>
     </section>
   );
 }
@@ -120,7 +123,7 @@ export function DiveOverlay({ active }: { active: boolean }) {
             <circle cx="92" cy="374" r="36" strokeWidth="1.2" /><path d="M92 338 A36 36 0 1 1 58 386" strokeWidth="5" />
             <path d="M154 424 V384 M172 424 V358 M190 424 V394 M208 424 V340 M226 424 V372 M244 424 V350 M262 424 V402 M280 424 V366" strokeWidth="7" />
           </g>
-          <g fontFamily="var(--f-micro)" fontSize="11" fill="#E8F1FF"><text x="22" y="94">MISSIONS · 04</text><text x="22" y="110">ABILITIES · 12</text><text x="122" y="220" textAnchor="middle" fontSize="15">BOOT</text><text x="182" y="454">SYSTEM LOAD</text></g>
+          <g fontFamily="var(--f-micro)" fontSize="11" fill="#E8F1FF"><text x="22" y="94">MISSIONS · 08</text><text x="22" y="110">ABILITIES · 12</text><text x="122" y="220" textAnchor="middle" fontSize="15">BOOT</text><text x="182" y="454">SYSTEM LOAD</text></g>
         </svg>
       </div>
       <div className="dv-panel holo-lite" style={at(902, 64, { width: u(270), height: u(436), transformOrigin: "50% 0" })}>
@@ -183,8 +186,6 @@ export function MenuOverlay({ active }: { active: boolean }) {
     // T15: chips drift outward and blur while the cube becomes an orb lens onto the first mission
     tl.to(q(".mn-chip-w"), { scale: 1.25, opacity: 0, filter: "blur(6px)", duration: 0.2, ease: "power2.in" }, 0.7);
     tl.to(q(".mn-line, .mn-rings, .mn-hint, .mn-nose"), { opacity: 0, duration: 0.12 }, 0.68);
-    tl.fromTo(q(".mn-orb"), { scale: 0.12 }, { scale: 3.2, duration: 0.28, ease: "power3.in" }, 0.72);
-    tl.fromTo(q(".mn-orb"), { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.72);
     return (p) => cover.black(1 - span(p, 0, 0.07));
   }, 0.35);
   const go = (target: string) => {
@@ -223,7 +224,6 @@ export function MenuOverlay({ active }: { active: boolean }) {
           </div>
         ))}
       </nav>
-      <div className="mn-orb" aria-hidden="true" />
       <svg className="mn-nose" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M360 720 C 430 640, 520 588, 640 586 C 760 588, 850 640, 920 720 Z" fill="#05050d" /></svg>
       <div className="mn-vignette" aria-hidden="true" />
       <svg className="mn-mask dv-mask" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
