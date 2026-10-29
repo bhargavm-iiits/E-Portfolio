@@ -3,21 +3,22 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { director } from "../director";
-import { STORY, chapterIndex } from "../story";
+import { MISSION_SEQUENCE, STORY, chapterIndex } from "../story";
 import { sound } from "@/lib/sound";
 
 /** Nav jump (§2.5): black cover in, teleport, cover out. Independent of the chapter-driven cover. */
 export function jump(target: string | "comms") {
+  const progress = MISSION_SEQUENCE.some(step => step.chapter === target) ? 0.44 : 0;
   const el = document.getElementById("nx-cover-nav");
   if (!el || director.reduced) {
-    if (target === "comms") director.goEnd(true); else director.go(target, true);
+    if (target === "comms") director.goEnd(true); else director.go(target, true, progress);
     return;
   }
   gsap.killTweensOf(el);
   gsap.timeline()
     .set(el, { visibility: "visible" })
     .to(el, { opacity: 1, duration: 0.28, ease: "power2.in" })
-    .add(() => { if (target === "comms") director.goEnd(true); else director.go(target, true); })
+    .add(() => { if (target === "comms") director.goEnd(true); else director.go(target, true, progress); })
     .to(el, { opacity: 0, duration: 0.45, ease: "power2.out", delay: 0.12 })
     .set(el, { visibility: "hidden" });
 }
@@ -62,6 +63,7 @@ export function Nav({ chapter, outro }: { chapter: number; outro: boolean }) {
           {NAV.map((n) => (
             <button key={n.key} type="button" className="nx-link nx-desk" data-key={n.key} aria-current={active === n.key} tabIndex={show ? 0 : -1} onClick={() => jump(n.target)}>{n.label}</button>
           ))}
+          <button type="button" className="nx-link nx-desk" onClick={() => jump("lab")} tabIndex={show ? 0 : -1}>PROJECTS</button>
           <Link className="nx-link nx-desk" href="/archive" tabIndex={show ? 0 : -1}>ARCHIVE</Link>
           <span className="nx-link-bar nx-desk" style={{ left: bar.left, width: bar.width, opacity: bar.on ? 1 : 0 }} />
           <button type="button" className="nx-pill" tabIndex={show ? 0 : -1} onClick={() => jump("comms")}>
@@ -77,6 +79,7 @@ export function Nav({ chapter, outro }: { chapter: number; outro: boolean }) {
         <div className="nx-sheet" role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={(e) => e.key === "Escape" && setSheet(false)}>
           <button type="button" className="nx-btn-hud nx-btn-icon nx-sheet-close" aria-label="Close menu" onClick={() => setSheet(false)} autoFocus>✕</button>
           {NAV.map((n) => <button key={n.key} type="button" className="nx-sheet-link" onClick={() => { setSheet(false); jump(n.target); }}>{n.label}</button>)}
+          <button type="button" className="nx-sheet-link" onClick={() => { setSheet(false); jump("lab"); }}>PROJECTS</button>
           <Link className="nx-sheet-link" href="/archive">ARCHIVE</Link>
           <button type="button" className="nx-sheet-link" onClick={() => { setSheet(false); jump("comms"); }}>COMMS</button>
         </div>
