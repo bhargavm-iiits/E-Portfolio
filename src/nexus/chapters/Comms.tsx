@@ -68,6 +68,7 @@ export function Comms() {
         <span className="cm-foot-links">
           <button type="button" onClick={() => director.go("gate", true)}>REPLAY ENTRY</button>
           <button type="button" onClick={toLite}>LITE MODE</button>
+          <button type="button" onClick={() => director.go("lab", false, 0.44)}>PROJECTS</button>
           <Link href="/archive">ARCHIVE</Link>
         </span>
         <span>{comms.footerRight}</span>
