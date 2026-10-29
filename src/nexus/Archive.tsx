@@ -48,7 +48,7 @@ export default function Archive() {
       <nav className="ar-nav ar-in" aria-label="Archive">
         <Link href="/" className="ar-logo"><HexLogo size={32} id="ar-lg" /><span>NEXUS</span></Link>
         <div className="ar-links">
-          <a href="#missions" aria-current="true">Missions</a><a href="#quests">Side Quests</a><a href="#tech">Tech</a>
+          <a href="#missions" aria-current="true">Missions</a><Link href="/#lab">All Projects</Link><a href="#quests">Side Quests</a><a href="#tech">Tech</a>
           <Link href="/" className="ar-back">Back to NEXUS ↗</Link>
         </div>
       </nav>
