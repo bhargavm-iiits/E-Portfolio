@@ -159,7 +159,7 @@ export function EntryOverlay({ active }: { active: boolean }) {
           ))}
           <div style={{ marginTop: u(10), width: u(184), border: "1px solid rgba(95,224,240,.6)" }}>
             <div className="hud-micro" style={{ fontSize: um(9.5, 9), color: "#CFF7FA", padding: `${u(3)} ${u(8)}`, background: "rgba(97,226,235,.14)" }}>LINK STATUS</div>
-            {[["PORTAL", "STABLE"], ["AVATAR", "SYNCED"], ["REALM", "NEXUS HUB"], ["MISSIONS", "04"], ["LOG", "04 ENTRIES"], ["COMMS", "OPEN"]].map(([k, v]) => (
+            {[["PORTAL", "STABLE"], ["AVATAR", "SYNCED"], ["REALM", "NEXUS HUB"], ["MISSIONS", "08"], ["LOG", "04 ENTRIES"], ["COMMS", "OPEN"]].map(([k, v]) => (
               <div key={k} className="hud-micro" style={{ display: "flex", justifyContent: "space-between", fontSize: um(9.5, 9), padding: `${u(1.5)} ${u(8)}`, color: "#9EE9F5" }}><span>{k}</span><span>{v}</span></div>
             ))}
           </div>
